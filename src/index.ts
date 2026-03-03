@@ -21,18 +21,25 @@ import path from "path";
 // 	process.exit(1);
 // }
 
-if (!process.env.APP_ID || !process.env.APP_SECRET) {
+// 测试模式支持：当IFLOW_TEST_MODE为true时跳过环境变量检查
+const isTestMode = process.env.IFLOW_TEST_MODE === 'true';
+
+if (!isTestMode && (!process.env.APP_ID || !process.env.APP_SECRET)) {
 	console.error("APP_ID or APP_SECRET environment variable is not set");
 	process.exit(1);
 }
+
+// 测试模式下使用mock值
+const APP_ID = process.env.APP_ID || 'test_app_id';
+const APP_SECRET = process.env.APP_SECRET || 'test_app_secret';
 
 const OCR_SERVICE_API = "https://api.textin.com/ai/service/v2/recognize/multipage";
 const EXTRACT_KEYINFO_API = "https://api.textin.com/ai/service/v1/entity_extraction";
 const DOC_TO_MARKDOWN_API = "https://api.textin.com/ai/service/v1/pdf_to_markdown";
 const OCR_SERVICE_HEADERS = {
 	"Content-Type": "application/octet-stream",
-	"x-ti-app-id": process.env.APP_ID,
-	"x-ti-secret-code": process.env.APP_SECRET,
+	"x-ti-app-id": APP_ID,
+	"x-ti-secret-code": APP_SECRET,
 };
 const URL_PATTERN = /^(https?:\/\/)/;
 
@@ -113,7 +120,7 @@ const OCR_TOOL: Tool = {
 				format: "file-path",
 				description: `Read the complete contents of a file from the file system or a URL (HTTP/HTTPS) pointing to a document.
 				 The resource MUST be one of the supported types: PDF, Image (Jpeg, Jpg, Png, Bmp).
-				`
+			`
 			}
 		},
 		required: ["path"]
@@ -131,7 +138,7 @@ const EXTRACT_KEYINFO_TOOL: Tool = {
 				format: "file-path",
 				description: `Read the complete contents of a file from the file system or a URL (HTTP/HTTPS) pointing to a document.
 				 The resource MUST be one of the supported types: PDF, Image (Jpeg, Jpg, Png, Bmp), Microsoft Office Documents (Word, Excel).
-				`
+			`
 			},
 			key: {
 				type: "array",
@@ -161,7 +168,7 @@ const DOC_TO_MARKDOWN_TOOL: Tool = {
 				format: "file-path",
 				description: `Read the complete contents of a file from the file system or a URL (HTTP/HTTPS) pointing to a document.
 				 The resource MUST be one of the supported types: PDF, Image (Jpeg, Jpg, Png, Bmp), Microsoft Office Documents (Word, Excel).
-				`
+			`
 			}
 		},
 		required: ["path"]
